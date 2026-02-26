@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stock Items')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container-fluid py-4 px-4">
+
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="mb-0"><i class="bi bi-box-seam me-2"></i>Stock Items</h4>
+            <small class="opacity-75" th:text="${filterLabel}"></small>
+        </div>
+        <a href="/stock/new" class="btn btn-light btn-sm fw-semibold">
+            <i class="bi bi-plus-circle me-1"></i>Add Item
+        </a>
+    </div>
+
+    <!-- Flash -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-1"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="card mb-3">
+        <div class="card-body py-2">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <form method="get" action="/stock" class="d-flex gap-2">
+                        <input type="text" name="search" class="form-control form-control-sm"
+                               placeholder="Search name, code, serial, vendor..."
+                               th:value="${param.search}">
+                        <button class="btn btn-sm btn-primary" style="background:#1a3c6e;border-color:#1a3c6e;">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </form>
+                </div>
+                <div class="col-auto">
+                    <select class="form-select form-select-sm"
+                            onchange="if(this.value) location.href='/stock?deptId='+this.value">
+                        <option value="">Filter by Dept</option>
+                        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <select class="form-select form-select-sm"
+                            onchange="if(this.value) location.href='/stock?catId='+this.value">
+                        <option value="">Filter by Category</option>
+                        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <select class="form-select form-select-sm"
+                            onchange="if(this.value) location.href='/stock?condition='+this.value">
+                        <option value="">Filter by Condition</option>
+                        <option th:each="c : ${conditions}" th:value="${c.name()}" th:text="${c.displayName}"></option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <a href="/stock" class="btn btn-sm btn-outline-secondary">Clear</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Asset Code</th>
+                            <th>Item Name</th>
+                            <th>Category</th>
+                            <th>Room</th>
+                            <th>Department</th>
+                            <th class="text-center">Qty</th>
+                            <th>Condition</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${items}">
+                            <td class="font-monospace small fw-semibold" th:text="${item.assetCode ?: '-'}">-</td>
+                            <td class="fw-semibold" th:text="${item.name}">-</td>
+                            <td>
+                                <span class="badge bg-secondary rounded-pill"
+                                      th:text="${item.category?.name ?: '-'}"></span>
+                            </td>
+                            <td class="small" th:text="${item.room?.name ?: '-'}">-</td>
+                            <td class="small text-muted" th:text="${item.room?.department?.name ?: '-'}">-</td>
+                            <td class="text-center fw-semibold"
+                                th:text="${(item.quantity ?: 0) + ' ' + (item.unit ?: 'units')}">0</td>
+                            <td>
+                                <span class="badge rounded-pill"
+                                      th:classappend="'badge-' + (item.condition?.name() ?: 'GOOD')"
+                                      th:text="${item.condition?.displayName ?: '-'}"></span>
+                            </td>
+                            <td class="text-end small">
+                                ₹<span th:text="${#numbers.formatDecimal(item.purchasePrice ?: 0,1,'COMMA',2,'POINT')}">0</span>
+                            </td>
+                            <td class="text-center">
+                                <a th:href="@{/stock/{id}(id=${item.id})}"
+                                   class="btn btn-sm btn-outline-info btn-action" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a th:href="@{/stock/{id}/edit(id=${item.id})}"
+                                   class="btn btn-sm btn-outline-primary btn-action" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form th:action="@{/stock/{id}/delete(id=${item.id})}"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete this item?')">
+                                    <button class="btn btn-sm btn-outline-danger btn-action" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(items)}">
+                            <td colspan="9" class="text-center text-muted py-4">No items found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer text-muted small" th:if="${not #lists.isEmpty(items)}">
+            Total: <strong th:text="${#lists.size(items)}">0</strong> item records
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

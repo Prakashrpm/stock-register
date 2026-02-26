@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stock Item Form')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container-fluid py-4 px-4">
+    <div class="page-header">
+        <h4 class="mb-0">
+            <i class="bi bi-box-seam me-2"></i>
+            <span th:text="${mode == 'edit'} ? 'Edit Stock Item' : 'Add New Stock Item'">Stock Item</span>
+        </h4>
+        <small class="opacity-75" th:if="${mode == 'edit'}" th:text="'Asset Code: ' + ${item.assetCode}"></small>
+    </div>
+
+    <form method="post" action="/stock/save">
+        <input type="hidden" name="id" th:value="${item.id}">
+
+        <div class="row g-4">
+
+            <!-- Left column -->
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header py-2 px-3 fw-semibold"
+                         style="background:#1a3c6e;color:white;">
+                        <i class="bi bi-info-circle me-2"></i>Basic Information
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Item Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="name"
+                                       th:value="${item.name}" required
+                                       placeholder="e.g. Smart Board, Dell Laptop, Student Bench">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Quantity <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" name="quantity"
+                                       th:value="${item.quantity ?: 1}" min="0" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Unit</label>
+                                <input type="text" class="form-control" name="unit"
+                                       th:value="${item.unit ?: 'units'}"
+                                       placeholder="units / pcs / sets">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                                <select class="form-select" name="categoryId" required>
+                                    <option value="">-- Select Category --</option>
+                                    <option th:each="c : ${categories}"
+                                            th:value="${c.id}"
+                                            th:text="${c.name}"
+                                            th:selected="${item.category != null and item.category.id == c.id}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Room / Facility <span class="text-danger">*</span></label>
+                                <select class="form-select" name="roomId" required>
+                                    <option value="">-- Select Room --</option>
+                                    <option th:each="r : ${rooms}"
+                                            th:value="${r.id}"
+                                            th:text="${r.name + ' (' + (r.department?.name ?: '?') + ')'}"
+                                            th:selected="${item.room != null and item.room.id == r.id}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Condition</label>
+                                <select class="form-select" name="condition">
+                                    <option th:each="c : ${conditions}"
+                                            th:value="${c.name()}"
+                                            th:text="${c.displayName}"
+                                            th:selected="${item.condition == c}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Serial Number</label>
+                                <input type="text" class="form-control" name="serialNumber"
+                                       th:value="${item.serialNumber}" placeholder="Optional">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Remarks</label>
+                                <textarea class="form-control" name="remarks" rows="2"
+                                          th:text="${item.remarks}" placeholder="Any additional notes"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right column: Purchase info -->
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-header py-2 px-3 fw-semibold"
+                         style="background:#1a3c6e;color:white;">
+                        <i class="bi bi-receipt me-2"></i>Purchase Details
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Purchase Date</label>
+                            <input type="date" class="form-control" name="purchaseDate"
+                                   th:value="${item.purchaseDate}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Price per Unit (₹)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" step="0.01" class="form-control" name="purchasePrice"
+                                       th:value="${item.purchasePrice ?: 0}" min="0">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Vendor / Supplier</label>
+                            <input type="text" class="form-control" name="vendor"
+                                   th:value="${item.vendor}" placeholder="Supplier name">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Warranty Expiry</label>
+                            <input type="date" class="form-control" name="warrantyExpiry"
+                                   th:value="${item.warrantyExpiry}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary"
+                            style="background:#1a3c6e;border-color:#1a3c6e;">
+                        <i class="bi bi-save me-1"></i>Save Item
+                    </button>
+                    <a href="/stock" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
