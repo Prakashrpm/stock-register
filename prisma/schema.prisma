@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Department {
+  id           Int     @id @default(autoincrement())
+  name         String  @unique
+  headName     String?
+  location     String?
+  contactEmail String?
+  contactPhone String?
+  rooms        Room[]
+
+  @@map("departments")
+}
+
+model Room {
+  id           Int        @id @default(autoincrement())
+  name         String
+  roomType     RoomType   @default(CLASSROOM)
+  floor        Int        @default(0)
+  capacity     Int        @default(0)
+  description  String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+  departmentId Int?
+  stockItems   StockItem[]
+
+  @@map("rooms")
+}
+
+enum RoomType {
+  CLASSROOM
+  COMPUTER_LAB
+  ELECTRONICS_LAB
+  BIOTECH_LAB
+  LANGUAGE_LAB
+  SEMINAR_HALL
+  GYM
+  DIGITAL_LIBRARY
+  STAFF_ROOM
+  PRINCIPAL_OFFICE
+  ADMIN_OFFICE
+  DEPARTMENT_OFFICE
+  CANTEEN
+  AUDITORIUM
+  OTHER
+}
+
+model Category {
+  id          Int         @id @default(autoincrement())
+  name        String      @unique
+  description String?
+  stockItems  StockItem[]
+
+  @@map("categories")
+}
+
+model StockItem {
+  id              Int              @id @default(autoincrement())
+  assetCode       String?          @unique
+  name            String
+  category        Category?        @relation(fields: [categoryId], references: [id])
+  categoryId      Int?
+  room            Room?            @relation(fields: [roomId], references: [id])
+  roomId          Int?
+  quantity        Int              @default(1)
+  unit            String           @default("units")
+  condition       ItemCondition    @default(GOOD)
+  purchaseDate    String?
+  purchasePrice   Float            @default(0)
+  vendor          String?
+  warrantyExpiry  String?
+  serialNumber    String?
+  remarks         String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  maintenanceLogs MaintenanceLog[]
+  documents       StockDocument[]
+
+  @@map("stock_items")
+}
+
+enum ItemCondition {
+  GOOD
+  FAIR
+  POOR
+  UNDER_REPAIR
+  CONDEMNED
+}
+
+model MaintenanceLog {
+  id             Int        @id @default(autoincrement())
+  item           StockItem  @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  itemId         Int
+  logDate        String?
+  description    String
+  cost           Float      @default(0)
+  status         String     @default("Completed")
+  technicianName String?
+
+  @@map("maintenance_log")
+}
+
+model StockDocument {
+  id               Int          @id @default(autoincrement())
+  item             StockItem    @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  itemId           Int
+  documentType     DocumentType
+  originalFilename String
+  fileUrl          String
+  contentType      String?
+  fileSize         BigInt?
+  uploadedAt       DateTime     @default(now())
+
+  @@map("stock_documents")
+}
+
+enum DocumentType {
+  BILL
+  WARRANTY
+}
+
+model AppUser {
+  id           Int     @id @default(autoincrement())
+  username     String  @unique
+  passwordHash String
+  fullName     String?
+  role         Role    @default(STAFF)
+  enabled      Boolean @default(true)
+
+  @@map("app_users")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}

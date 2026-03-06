@@ -1,0 +1,61 @@
+body {
+  background-color: #f8f9fa;
+  font-size: 0.92rem;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.card {
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+}
+
+.card-header {
+  border-radius: 10px 10px 0 0 !important;
+}
+
+.table thead th {
+  background: #1a3c6e;
+  color: #fff;
+  border: none;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.table tbody tr:hover {
+  background-color: #eef3ff;
+}
+
+.badge-GOOD        { background: #198754; color: #fff; }
+.badge-FAIR        { background: #e6a817; color: #fff; }
+.badge-POOR        { background: #fd7e14; color: #fff; }
+.badge-UNDER_REPAIR{ background: #0dcaf0; color: #000; }
+.badge-CONDEMNED   { background: #dc3545; color: #fff; }
+
+.stat-card {
+  border-radius: 12px;
+  color: white;
+  padding: 1.2rem 1.5rem;
+}
+
+.page-header {
+  background: linear-gradient(135deg, #1a3c6e 0%, #2563a8 100%);
+  color: white;
+  border-radius: 10px;
+  padding: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.btn-action {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.8rem;
+}
+
+a {
+  text-decoration: none;
+}
