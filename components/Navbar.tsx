@@ -66,6 +66,13 @@ export default function Navbar() {
                 </Link>
               </li>
             )}
+            {session.user.role === "ADMIN" && (
+              <li className="nav-item">
+                <Link className={isActive("/admin")} href="/admin">
+                  <i className="bi bi-shield-lock me-1"></i>Admin Panel
+                </Link>
+              </li>
+            )}
           </ul>
 
           <ul className="navbar-nav ms-auto align-items-center">

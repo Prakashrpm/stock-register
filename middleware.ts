@@ -6,8 +6,11 @@ export default withAuth(
     const token = req.nextauth.token
     const { pathname } = req.nextUrl
 
-    // Only ADMIN can access /users routes
-    if (pathname.startsWith("/users") && token?.role !== "ADMIN") {
+    // Only ADMIN can access /users and /admin routes
+    if (
+      (pathname.startsWith("/users") || pathname.startsWith("/admin")) &&
+      token?.role !== "ADMIN"
+    ) {
       return NextResponse.redirect(new URL("/?error=Access+denied", req.url))
     }
   },
